@@ -222,3 +222,8 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
 /* link under the AppSheet block of /work/ */
 .work .more-link { margin: 22px 0 0; }
 .work .more-link .cta-btn { margin: 0; }
+
+/* /work/: the AppSheet block is a concrete product, unlike the skills / experience blocks around it — it sits on a pale green band */
+.work section.block#appsheet { background: color-mix(in srgb, var(--accent-light) 50%, #fff); border-top: 0; }
+.work #appsheet .system { background: var(--bg); }
+.work #appsheet + .contact { border-top: 0; }
