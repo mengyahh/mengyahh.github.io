@@ -227,3 +227,6 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
 .work section.block#appsheet { background: color-mix(in srgb, var(--accent-light) 50%, #fff); border-top: 0; }
 .work #appsheet .system { background: var(--bg); }
 .work #appsheet + .contact { border-top: 0; }
+/* on the green band a see-through button disappears: make it solid */
+.work #appsheet .cta-btn.secondary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.work #appsheet .cta-btn.secondary:hover { background: var(--deep); border-color: var(--deep); opacity: 1; }
