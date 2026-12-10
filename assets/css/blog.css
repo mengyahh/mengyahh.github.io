@@ -86,7 +86,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 3px; paddi
 .prose h4 { font-size: 17px; margin: 1.8em 0 0.5em; }
 .prose a { word-break: break-all; }
 .prose strong { font-weight: 700; }
-.prose blockquote { margin: 1.8em 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--accent); color: var(--ink-soft); }
+.prose blockquote { margin: 1.8em 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--sun); color: var(--ink-soft); }
 .prose blockquote p { margin: 0 0 0.9em; }
 .prose blockquote p:last-child { margin-bottom: 0; }
 .prose ul, .prose ol { margin: 0 0 1.35em; padding-left: 1.4em; }

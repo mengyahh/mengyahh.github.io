@@ -17,7 +17,7 @@
 .work .eyebrow a:hover { text-decoration: underline; }
 
 .work .hero { padding-block: 0 36px; }
-.work .statement { margin: 8px 0 18px; padding: 0 0 0 20px; border-left: 3px solid var(--accent); max-width: 34em; font-family: var(--w-serif); font-size: clamp(19px, 2.6vw, 23px); line-height: 1.8; color: var(--ink); }
+.work .statement { margin: 8px 0 18px; padding: 0 0 0 20px; border-left: 3px solid var(--sun); max-width: 34em; font-family: var(--w-serif); font-size: clamp(19px, 2.6vw, 23px); line-height: 1.8; color: var(--ink); }
 .work .statement .ask { color: var(--accent); font-weight: 700; }
 .work .hero .lede { font-size: 16.5px; color: var(--ink-soft); max-width: var(--measure); margin: 0 0 12px; }
 
@@ -123,7 +123,7 @@
 .work .reference-note { font-size: 13px; color: var(--ink-muted); border-left: 2px solid var(--border-strong); padding-left: 16px; margin: 26px 0; }
 .work .callout { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 20px 24px; margin-top: 28px; font-size: 14px; color: var(--ink-soft); }
 .work .callout strong { color: var(--ink); }
-.work .callout.open { border-color: var(--pop); }
+.work .callout.open { border-color: var(--sun); }
 .work .cta-btn { display: inline-block; margin-top: 14px; margin-right: 10px; padding: 10px 20px; background: var(--moss); color: var(--bg); text-decoration: none; border-radius: 3px; font-size: 13.5px; font-weight: 700; }
 .work .cta-btn:hover { opacity: 0.9; }
 .work .cta-btn.secondary { background: transparent; color: var(--moss); border: 1px solid var(--border-strong); }
@@ -230,3 +230,14 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
 /* on the green band a see-through button disappears: make it solid */
 .work #appsheet .cta-btn.secondary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .work #appsheet .cta-btn.secondary:hover { background: var(--deep); border-color: var(--deep); opacity: 1; }
+
+/* /work/: between the big blocks, an oversized wave that enters from off screen and stops a third of the way across */
+.work #skills, .work #projects, .work #process, .work #why { position: relative; overflow-x: clip; border-top: 0; padding-top: 96px; }
+.work #skills::before, .work #projects::before, .work #process::before, .work #why::before {
+  content: ""; position: absolute; left: -40px; top: 6px; width: calc(33.333% + 40px); height: 70px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='70' viewBox='0 0 160 70'%3E%3Cpath d='M-80 35 Q-40 69 0 35 T80 35 T160 35 T240 35' fill='none' stroke='%23e5a823' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 160px 70px;
+}
+@media (max-width: 640px) {
+  .work #skills, .work #projects, .work #process, .work #why { padding-top: 76px; }
+  .work #skills::before, .work #projects::before, .work #process::before, .work #why::before { height: 52px; background-size: 119px 52px; }
+}
