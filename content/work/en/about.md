@@ -1,14 +1,13 @@
 ---
 title: Work
-description: Meng Ya, a freelancer for five years. From research and planning to making things: management systems, analysis reports, event plans, publications and handbooks.
+description: From research and planning to making things: management systems, analysis reports, event plans, publications and handbooks.
 email: mengyahh@gmail.com
 ---
 
 ::: hero
 Work
-# A management system, an analysis report, an event plan, a publication or a handbook — **what are you missing? Let's make it together!**
 
-I'm Meng Ya, a freelancer for the past five years. My core skills are breaking problems down, doing the research, and thinking things through. I mix knowledge from different fields to offer services that hang together, from start to finish.
+My core skills are breaking problems down, doing the research, and thinking things through. I mix knowledge from different fields to offer services that hang together.
 :::
 
 ::: skills Skills
@@ -25,7 +24,7 @@ Planning, project management, running events
 > Formerly a project manager (PM) on government policy and knowledge-outreach projects
 
 ### Making
-- Writing: copywriting and editing
+- Writing: copywriting, content editing
 - Visual: graphic design and layout, photography
 - Video: motion graphics, video editing
 - Digital: building systems and websites, API integrations, LINE bots, AI training
@@ -45,7 +44,7 @@ The organisations and projects I work with are mostly about **humanities, ecolog
 ::: projects Projects
 ## What kind of work and projects I've done
 
-Whatever the project or job, the roles I take on are many.
+In my project work, I take on many different roles.
 
 ### 2024– Digital transformation and improvement for a micro non-profit
 Mindset coaching, designing internal workflows, building websites or systems
@@ -73,10 +72,6 @@ Teaching slides, a themed website, video production and editing, social media po
 
 ### 2020–2021 Government policy and knowledge-outreach projects
 Content planning and proposals, project management, main point of contact (internal and external)
-
----
-
-Not sure what you want yet? That's fine — let's just talk. Often it's only after chatting that you find that what you really need isn't what you first thought.
 :::
 
 ::: process How we work
@@ -94,22 +89,15 @@ I watch how things are actually done, look at the data you already have, and tal
 We sort the problems by priority and decide together what to do and how far to go.
 
 ### Build it together
-I take responsibility for the work, but you can't just hand everything over and walk away. I need your help and ideas too — after all, you know your own situation better than I do.
+I take responsibility for my part of the work, but I really need your help and ideas too — after all, you know your own situation better than I do.
 
 ### Hand it over
-I hate waste, and I hate the idea of taking your money and making something you can't use. I'll walk you through it and hand it over properly.
+I hate waste, and I hate making something you can't use. I'll walk you through it and hand it over properly.
 
 ---
 
-Just want to get the problem straight? That's fine too!
-You can hire me for steps 2 and 3 only, the assessment and planning. Sometimes it turns out the plan isn't workable and the goal needs adjusting, and sometimes it turns out it's something I can't do. That's okay — hand it to someone more suitable.
-:::
-
-::: why Why me
-## Working with one person, start to finish
-
-- **Understanding your needs and pain points**: I figure out how you actually work before we talk about what to make, and look for the best answer between your goals and your budget!
-- **The same person throughout**: research, planning and making don't change hands, so you don't have to explain things again and again or redo work at each handover.
+Just want to get the problem straight? Want to hand the making to someone even mooore specialised?
+You can hire me for just the assessment and planning — no problem!
 :::
 
 ::: appsheet AppSheet

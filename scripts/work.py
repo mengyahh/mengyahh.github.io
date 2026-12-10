@@ -112,12 +112,14 @@ def r_hero(args, body, page_title):
     eyebrow, rest = lines[0].strip(), '\n'.join(lines[1:])
     bl = M.blocks(rest)
     h1 = next((r for k, r in bl if k == 'h1'), None)
-    if not h1:
-        raise SystemExit('content/work/about.md: ::: hero needs a "# heading" line')
-    title = re.sub(r'\*\*(.+?)\*\*', r'<span class="ask">\1</span>', M.esc(M.heading_text(h1)))
+    # The "# " line is an optional statement under the page title; leave it out to show the title alone.
+    statement = ''
+    if h1:
+        title = re.sub(r'\*\*(.+?)\*\*', r'<span class="ask">\1</span>', M.esc(M.heading_text(h1)))
+        statement = f'    <p class="statement">{title}</p>\n'
     lede = ''.join(f'<p class="lede">{M.inline(r)}</p>' for k, r in bl if k == 'p')
     return (f'<header class="hero" id="about">\n  <div class="wrap">\n    <div class="page-head"><p class="eyebrow">{M.esc(eyebrow)}</p>\n'
-            f'    <h1>{M.esc(page_title)}</h1></div>\n    <p class="statement">{title}</p>\n    {lede}\n  </div>\n</header>\n')
+            f'    <h1>{M.esc(page_title)}</h1></div>\n{statement}    {lede}\n  </div>\n</header>\n')
 
 
 def split_pair(item):
