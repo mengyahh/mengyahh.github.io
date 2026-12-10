@@ -232,13 +232,13 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
 .work #appsheet .cta-btn.secondary:hover { background: var(--deep); border-color: var(--deep); opacity: 1; }
 
 /* /work/: between the big blocks, an oversized wave that enters from off screen and stops a third of the way across */
-.work #projects, .work #process, .work #why { position: relative; overflow-x: clip; border-top: 0; padding-top: 152px; }
-.work #projects::before, .work #process::before, .work #why::before {
+.work #process, .work #why { position: relative; overflow-x: clip; border-top: 0; padding-top: 152px; }
+.work #process::before, .work #why::before {
   content: ""; position: absolute; left: -40px; top: 62px; width: calc(33.333% + 40px); height: 70px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='70' viewBox='0 0 160 70'%3E%3Cpath d='M-80 35 Q-40 69 0 35 T80 35 T160 35 T240 35' fill='none' stroke='%23e5a823' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 160px 70px;
 }
 @media (max-width: 640px) {
-  .work #projects, .work #process, .work #why { padding-top: 116px; }
-  .work #projects::before, .work #process::before, .work #why::before { top: 46px; height: 52px; background-size: 119px 52px; }
+  .work #process, .work #why { padding-top: 116px; }
+  .work #process::before, .work #why::before { top: 46px; height: 52px; background-size: 119px 52px; }
 }
 .work #skills { border-top: 0; }   /* the page navigation above already draws a line */
