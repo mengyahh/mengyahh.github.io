@@ -39,7 +39,7 @@ No. You don't need to write any code to use it, and if you're already used to Go
 :::
 
 ::: about About
-I'm Meng Ya, a freelancer of five years. My core skills are breaking problems down, doing the research, and thinking things through, and I offer an all-in-one service of "analysis, planning and making".
+I'm Meng Ya, a freelancer of five years. I like using conversation, questions and research to find the thread through scattered information and ideas, to help clarify the problem and find a workable direction.
 
 Some of my systems so far started from my own freelance life, and some from first-hand work experience. I first work out how you actually work and find the real pain points, then we talk through what to make and how.
 Sometimes what you need most isn't a system. Or there is other, more important homework to do before you have one.
