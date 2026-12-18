@@ -243,4 +243,3 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
 }
 .work #skills:first-of-type, .work #services { border-top: 0; }   /* the page navigation above already draws a line */
 .work .skill .points { font-size: 13.5px; margin: 0; }
-@media (min-width: 701px) { .work #skills .skills:has(> .skill:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }

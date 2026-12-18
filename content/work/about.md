@@ -125,15 +125,6 @@ Work
 - 教材與簡報規劃
 - 資訊整理與知識轉譯
 
-### 數位工具與系統
-
-- AppSheet 管理系統
-- Google Apps Script
-- Google Workspace 流程整合
-- 網站製作
-- API 串接與 LINE 機器人
-- AI 工具應用
-
 ---
 
 美編、攝影、影音剪輯等製作能力，也能依專案需求作為輔助。
