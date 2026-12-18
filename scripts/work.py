@@ -301,7 +301,7 @@ def build_about():
         elif typ in BLOCKS:
             inner = BLOCKS[typ](args, body)
             h2 = re.search(r'<h2>(.*?)</h2>', inner)
-            said = bool(LANG == 'zh' and args and h2 and args in h2.group(1))
+            said = bool(args and h2 and args in h2.group(1))
             parts.append(section(typ, '' if said else (args or typ), inner))
             if typ != 'name':
                 nav.append((typ, args or typ))
