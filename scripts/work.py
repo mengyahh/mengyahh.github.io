@@ -143,15 +143,18 @@ def r_skills(args, body):
             in_tools = {'title': M.heading_text(raw), 'items': []}
             state = 'tools'
         elif state == 'head' and kind == 'p':
-            intro = f'    <p class="intro">{M.inline(raw)}</p>\n'
+            intro += f'    <p class="intro">{M.inline(raw)}</p>\n'
         elif state == 'cards' and cur is not None:
             if kind == 'p':
                 cur['parts'].append(f'<p>{M.inline(raw)}</p>')
             elif kind == 'quote':
                 cur['parts'].append(f'<p class="note">{M.inline(M.quote_text(raw))}</p>')
             elif kind == 'ul':
-                dl = ''.join(f'<dt>{M.inline(a)}</dt><dd>{M.inline(b)}</dd>' for a, b in (split_pair(i) for i in M.list_items(raw)))
-                cur['parts'].append(f'<dl>{dl}</dl>')
+                pairs = [split_pair(i) for i in M.list_items(raw)]
+                if all(len(p) == 2 for p in pairs):
+                    cur['parts'].append('<dl>' + ''.join(f'<dt>{M.inline(a)}</dt><dd>{M.inline(b)}</dd>' for a, b in pairs) + '</dl>')
+                else:
+                    cur['parts'].append('<ul class="points">' + ''.join(f'<li>{M.inline(i)}</li>' for i in M.list_items(raw)) + '</ul>')
         elif state == 'after' and kind == 'p':
             fields = f'    <p class="fields">{M.inline(raw)}</p>\n'
         elif state == 'tools' and kind == 'ul':
@@ -215,10 +218,10 @@ def r_process(args, body):
         elif state == 'head' and kind == 'p':
             intro = f'    <p class="intro">{M.inline(raw)}</p>\n'
         elif state == 'steps' and kind == 'p' and cur is not None:
-            cur['text'] = raw
+            cur['text'] += f'<p>{M.inline(raw)}</p>'
         elif state == 'after' and kind == 'p':
             diag = f'    <p class="diag">{M.inline(raw)}</p>\n'
-    lis = ''.join(f'      <li><h3>{M.inline(s["title"])}</h3><p>{M.inline(s["text"])}</p></li>\n' for s in steps)
+    lis = ''.join(f'      <li><h3>{M.inline(s["title"])}</h3>{s["text"]}</li>\n' for s in steps)
     return h2 + intro + f'    <ol class="steps">\n{lis}    </ol>\n' + diag
 
 
@@ -245,8 +248,8 @@ def contact_html(body, email):
     for kind, raw in M.blocks(body):
         if kind == 'h2':
             h2 = M.inline(M.heading_text(raw))
-        elif kind == 'p' and not lead:
-            lead = M.inline(raw)
+        elif kind == 'p':
+            lead += ('<br>' if lead else '') + M.inline(raw)
         elif kind == 'ul':
             for item in M.list_items(raw):
                 m = re.match(r'^\[([^\]]+)\]\(([^)\s]+)\)$', item)
@@ -259,7 +262,21 @@ def contact_html(body, email):
             f'{links_html}  </div>\n</section>\n')
 
 
-BLOCKS = {'skills': r_skills, 'projects': r_projects, 'process': r_process, 'why': r_why, 'name': r_name}
+def r_tools(args, body):
+    """A short block: heading, paragraphs, a list, and a closing link (a paragraph that is only a link)."""
+    out = ''
+    for kind, raw in M.blocks(body):
+        if kind == 'h2':
+            out += f'    <h2>{M.inline(M.heading_text(raw))}</h2>\n'
+        elif kind == 'p':
+            cls = 'sys-more' if re.match(r'^\[[^\]]+\]\([^)\s]+\)$', raw.strip()) else 'intro'
+            out += f'    <p class="{cls}">{M.inline(raw)}</p>\n'
+        elif kind == 'ul':
+            out += '    <ul class="points">' + ''.join(f'<li>{M.inline(i)}</li>' for i in M.list_items(raw)) + '</ul>\n'
+    return out
+
+
+BLOCKS = {'services': r_skills, 'tools': r_tools, 'skills': r_skills, 'projects': r_projects, 'process': r_process, 'why': r_why, 'name': r_name}
 
 
 def read(*parts):
@@ -282,11 +299,14 @@ def build_about():
             parts.append(section('appsheet', '', render_appsheet()))          # the heading says "AppSheet" already
             nav.append(('appsheet', args or 'AppSheet'))
         elif typ in BLOCKS:
-            parts.append(section(typ, args or typ, BLOCKS[typ](args, body)))
+            inner = BLOCKS[typ](args, body)
+            h2 = re.search(r'<h2>(.*?)</h2>', inner)
+            said = bool(LANG == 'zh' and args and h2 and args in h2.group(1))
+            parts.append(section(typ, '' if said else (args or typ), inner))
             if typ != 'name':
                 nav.append((typ, args or typ))
         else:
-            raise SystemExit(f'content/work/about.md: unknown block "::: {typ}" (known: hero, skills, appsheet, projects, process, why, name, contact)')
+            raise SystemExit(f'content/work/about.md: unknown block "::: {typ}" (known: hero, services, skills, appsheet, tools, projects, process, why, name, contact)')
     if nav and parts:
         links = ''.join(f'<a href="#{i}">{M.esc(t)}</a>' for i, t in nav)
         parts.insert(1, f'<nav class="page-nav" aria-label="{S["page_nav"]}"><div class="wrap">{links}</div></nav>\n')

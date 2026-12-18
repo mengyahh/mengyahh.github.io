@@ -224,9 +224,9 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
 .work .more-link .cta-btn { margin: 0; }
 
 /* /work/: the AppSheet block is a concrete product, unlike the skills / experience blocks around it — it sits on a pale green band */
-.work section.block#appsheet { background: color-mix(in srgb, var(--accent-light) 50%, #fff); border-top: 0; }
+.work section.block#appsheet, .work section.block#tools { background: color-mix(in srgb, var(--accent-light) 50%, #fff); border-top: 0; }
 .work #appsheet .system { background: var(--bg); }
-.work #appsheet + .contact { border-top: 0; }
+.work #appsheet + .contact, .work #tools + .contact { border-top: 0; }
 /* on the green band a see-through button disappears: make it solid */
 .work #appsheet .cta-btn.secondary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .work #appsheet .cta-btn.secondary:hover { background: var(--deep); border-color: var(--deep); opacity: 1; }
@@ -241,4 +241,6 @@ html[lang="ja"] .work { --w-sans: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI
   .work #process, .work #why { padding-top: 116px; }
   .work #process::before, .work #why::before { top: 46px; height: 52px; background-size: 119px 52px; }
 }
-.work #skills { border-top: 0; }   /* the page navigation above already draws a line */
+.work #skills:first-of-type, .work #services { border-top: 0; }   /* the page navigation above already draws a line */
+.work .skill .points { font-size: 13.5px; margin: 0; }
+@media (min-width: 701px) { .work #skills .skills:has(> .skill:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }
