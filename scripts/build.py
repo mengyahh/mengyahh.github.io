@@ -3,7 +3,7 @@
 
     python scripts/build.py
 
-Writes: index.html, cooking/, blog/, about/, sitemap.xml, robots.txt   (stdlib only, no dependencies)
+Writes: index.html, cooking/, blog/, about/, feed.xml, sitemap.xml, robots.txt   (stdlib only, no dependencies)
 
 View counts: set GOATCOUNTER below (or the GOATCOUNTER env var) to your GoatCounter site code
 (the "xxx" in xxx.goatcounter.com). Leave it empty to build without any tracking.
@@ -15,15 +15,14 @@ import re
 import shutil
 from urllib.parse import quote
 from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 
 import mdcontent
-import work
-
-WORK_LANGS = [l for l in ('zh', 'en', 'ja') if work.has_content(l)]      # languages that have a 工作 / Work / 仕事 section
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = 'https://mengyahh.com'
-SITE_DESC = '萌芽的個人網站：料理紀錄、部落格文章與工作。'      # home page <meta description>
+SITE = 'https://notes.mengyahh.com'
+WORK_SITE = 'https://mengyahh.com'                  # the work site (another repository)
 EMAIL = 'mengyahh@gmail.com'
 INSTAGRAM = 'https://www.instagram.com/mengyahh'
 GOATCOUNTER = os.environ.get('GOATCOUNTER', 'mengyahh')    # -> https://mengyahh.goatcounter.com (set GOATCOUNTER= to build without tracking)
@@ -88,8 +87,9 @@ CATEGORY_LABELS = {
 STRINGS = {
     'zh': dict(
         site='萌芽中。', wm='萌芽中', dot='。', skip='跳到主要內容', main_nav='主選單',
-        nav_about='關於', nav_work='工作', nav_cooking='料理紀錄', nav_blog='部落格',
+        nav_about='關於', nav_cooking='料理紀錄', nav_blog='部落格',
         foot_contact='可能想聯絡的時候：', copy='© 萌芽中。 All Rights Reserved.',
+        work_note='工作合作',
         stats='本站以 GoatCounter 統計瀏覽次數：不使用 cookie，也不記錄個人資料。',
         photo_n='{title}（照片 {i}/{n}）', photo_cap='{title}：{cap}', carousel='{title} 的照片',
         cooking_h1='料理紀錄', cooking_lede='煮過的東西、當時的心得，和照片。', cooking_desc='萌芽的料理紀錄：煮過的東西、心得與照片。',
@@ -98,17 +98,18 @@ STRINGS = {
         year_aria='依年份篩選', clear='清除篩選', none='找不到符合的文章，換個關鍵字或清除篩選試試。', more='顯示更多文章',
         side_aria='找文章', search_label='搜尋文章', search_ph='搜尋標題與內文', recent='近期文章', recent_comments='近期留言',
         kw='關鍵字', post_nav='上一篇與下一篇', newer='較新的文章 →', older='← 較舊的文章', views='瀏覽 {n} 次',
-        home_title='萌芽中。 · mengyahh', home_desc='萌芽的個人網站：料理紀錄、部落格文章與工作。',
+        home_title='萌芽中。 · mengyahh', home_desc='萌芽的個人網站：料理紀錄與部落格文章。',
         home_all_posts='所有文章 →', home_all='全部 →', home_cooking_desc='煮過的東西、心得與照片。',
-        home_more='看更多 →', home_about_desc='嘉義縣居住中，還在重新適應新生活。<br>2025/6-2026/6在日本打工度假，正在努力補寫紀錄中。', home_go='看更多 →',
-        home_work_desc='接案 5 年的非典型自由工作者。如果只看最終產出，往往搞不懂我的專業是什麼，看上去像是打雜。<br>我提供的服務是顧問、陪伴也是執行，我會先了解需求、看見痛點，再討論做什麼、怎麼做，提供一條龍的「分析→規劃→製作」服務。', work_menu='展開工作選單', lang_menu='語言',
+        home_more='看更多 →', home_about_desc='嘉義縣居住中，還在重新適應新生活。<br>2025/6-2026/6在日本打工度假，正在努力補寫紀錄中。',
+        lang_menu='語言',
         about_h1='關於', about_title='關於',
-        about_desc='萌芽（Meng Ya）的自我介紹：接案 5 年的非典型自由工作者，擅長拆解問題與研究分析，提供從分析、規劃到製作的服務。',
+        about_desc='萌芽（Meng Ya）的自我介紹：料理、攀岩、賞鳥與生態、閱讀與寫作。',
         profile_alt='萌芽的照片'),
     'en': dict(
         site='Sprouting.', wm='Sprouting', dot='.', skip='Skip to main content', main_nav='Main menu',
-        nav_about='About', nav_work='Work', nav_cooking='Cooking Notes', nav_blog='Blog',
+        nav_about='About', nav_cooking='Cooking Notes', nav_blog='Blog',
         foot_contact='If you feel like getting in touch: ', copy='© 萌芽中。 All Rights Reserved.',
+        work_note='Work enquiries',
         stats='Page views are counted with GoatCounter: no cookies, no personal data.',
         photo_n='{title} (photo {i}/{n})', photo_cap='{title}: {cap}', carousel='Photos of {title}',
         cooking_h1='Cooking Notes', cooking_lede='What I cooked, what I thought at the time, and photos.',
@@ -121,19 +122,19 @@ STRINGS = {
         more='Show more posts', side_aria='Find posts', search_label='Search posts', search_ph='Search titles and text',
         recent='Recent posts', recent_comments='',
         kw='Keywords', post_nav='Previous and next posts', newer='Newer post →', older='← Older post', views='{n} views',
-        home_title='Sprouting. · mengyahh', home_desc="Meng Ya's personal site: cooking notes, blog posts and work.",
+        home_title='Sprouting. · mengyahh', home_desc="Meng Ya's personal site: cooking notes and blog posts.",
         home_all_posts='All posts →', home_all='All →', home_cooking_desc="What I've cooked, thoughts and photos.",
-        home_more='Read more →', home_go='Read more →',
+        home_more='Read more →',
         home_about_desc="Living in Chiayi County, still adjusting to my new life.<br>I spent June 2025 to June 2026 on a working holiday in Japan, and I'm working hard to catch up on writing it all down.",
-        home_work_desc="A freelancer of five years with an unconventional career. If you only look at the final output, it's often hard to tell what my expertise actually is, and it can look like I just do odd jobs.<br>What I offer is part consultant, part companion, and also the doing: I first understand what you need and find the real pain points, then we talk through what to make and how, in a one-stop service of “analysis → planning → making”.",
-        work_menu='Open the Work menu', lang_menu='Language',
+        lang_menu='Language',
         about_h1='About', about_title='About',
-        about_desc='About Meng Ya: a freelancer of five years with an unconventional career, good at breaking problems down and researching, offering everything from analysis and planning to making.',
+        about_desc='About Meng Ya: cooking, climbing, birds and ecology, reading and writing.',
         profile_alt='Photo of Meng Ya'),
     'ja': dict(
         site='芽吹き中。', wm='芽吹き中', dot='。', skip='本文へスキップ', main_nav='メインメニュー',
-        nav_about='プロフィール', nav_work='仕事', nav_cooking='料理記録', nav_blog='ブログ',
+        nav_about='プロフィール', nav_cooking='料理記録', nav_blog='ブログ',
         foot_contact='連絡したくなったら：', copy='© 萌芽中。 All Rights Reserved.',
+        work_note='お仕事のご依頼',
         stats='ページの閲覧数は GoatCounter で数えています。Cookie は使わず、個人情報も記録しません。',
         photo_n='{title}（写真 {i}/{n}）', photo_cap='{title}：{cap}', carousel='{title}の写真',
         cooking_h1='料理記録', cooking_lede='作ったもの、そのときの感想、写真。', cooking_desc='メイの料理記録：作ったもの、感想、写真。',
@@ -145,14 +146,13 @@ STRINGS = {
         more='記事をもっと見る', side_aria='記事を探す', search_label='記事を検索', search_ph='タイトルと本文を検索',
         recent='最近の記事', recent_comments='',
         kw='キーワード', post_nav='前後の記事', newer='新しい記事 →', older='← 古い記事', views='{n} 回閲覧',
-        home_title='芽吹き中。 · mengyahh', home_desc='メイの個人サイト：料理記録、ブログ、仕事のこと。',
+        home_title='芽吹き中。 · mengyahh', home_desc='メイの個人サイト：料理記録とブログ。',
         home_all_posts='すべての記事 →', home_all='すべて →', home_cooking_desc='作ったもの、感想、写真。',
-        home_more='もっと見る →', home_go='もっと見る →',
+        home_more='もっと見る →',
         home_about_desc='嘉義県に住んでいます。新しい暮らしに、まだ慣れている途中です。<br>2025年6月〜2026年6月は日本でワーキングホリデー。いま、その記録を一生懸命書き足しています。',
-        home_work_desc='フリーランス歴5年の、ちょっと変わった働き方をしています。最終的な成果物だけを見ると、私の専門が何なのかわかりにくくて、なんでも屋に見えるかもしれません。<br>私の仕事は、コンサルタントであり、伴走者であり、実行役でもあります。まず必要なことを理解して、本当の困りごとを見つけてから、何をどう作るかを話し合い、「分析→企画→制作」をまるごとお引き受けします。',
-        work_menu='仕事メニューを開く', lang_menu='言語',
+        lang_menu='言語',
         about_h1='プロフィール', about_title='プロフィール',
-        about_desc='メイの自己紹介。フリーランス歴5年、問題を分解して調べて分析するのが得意で、分析・企画から制作までまるごと引き受けています。',
+        about_desc='メイの自己紹介：料理、クライミング、野鳥と生態、読書と書くこと。',
         profile_alt='メイの写真'),
 }
 S = STRINGS['zh']
@@ -205,17 +205,15 @@ def jsonld(*objs):
 
 
 def layout(*, base, title, desc, path, body, current, css=(), js=(), og_image=None, og_type='website',
-           extra_head='', structured=(), alts=None, slim=False):
+           extra_head='', structured=(), alts=None):
     """Shared page shell. `base` is the relative prefix back to the site root ('', '../' or '../../')."""
-    work_href = f'{base}work/' if LANG in WORK_LANGS else f'{base}{UP}work/'
     nav = [
-        (S['nav_about'], f'{base}about/', 'about'),
-        (S['nav_work'], work_href, 'work'),
-        (S['nav_cooking'], f'{base}cooking/', 'cooking'),
         (S['nav_blog'], f'{base}blog/', 'blog'),
+        (S['nav_cooking'], f'{base}cooking/', 'cooking'),
+        (S['nav_about'], f'{base}about/', 'about'),
     ]
     items = []
-    for label, href, key in (() if slim else nav):         # slim: a stand-alone landing page has only the site name and the language menu
+    for label, href, key in nav:
         cur = ' aria-current="page"' if key == current else ''
         items.append(f'<li><a href="{esc(href)}"{cur}>{label}</a></li>')
     alts = [l for l in (alts or LANGS)]
@@ -247,10 +245,9 @@ def layout(*, base, title, desc, path, body, current, css=(), js=(), og_image=No
         analytics = (f'<script data-goatcounter="https://{GOATCOUNTER}.goatcounter.com/count" '
                      f'async src="//gc.zgo.at/count.js"></script>')
         stats_note = f'<p class="copy">{S["stats"]}</p>'
-    footer_links = '' if slim else (f'<div class="links"><a href="{INSTAGRAM}" rel="noopener">Instagram ↗</a>'
-                                    f'<a href="{base}blog/">{S["nav_blog"]}</a></div>')
-    copy_line = '' if slim else f'<p class="copy">{S["copy"]}</p>'
-    wordmark = '' if slim else f'<p class="wordmark"><a href="{base or './'}">{S["wm"]}<span>{S["dot"]}</span></a></p>'
+    feed = f'{prefix(LANG)}/feed.xml'
+    footer_links = (f'<div class="links"><a href="{INSTAGRAM}" rel="noopener">Instagram ↗</a>'
+                    f'<a href="{base}blog/">{S["nav_blog"]}</a><a href="{feed}">RSS</a></div>')
     return f'''<!DOCTYPE html>
 <html lang="{HTML_LANG[LANG]}">
 <head>
@@ -260,6 +257,7 @@ def layout(*, base, title, desc, path, body, current, css=(), js=(), og_image=No
 <meta name="description" content="{esc(desc)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="{SITE}{prefix(LANG)}{path}">{hreflang}
+<link rel="alternate" type="application/rss+xml" title="{S['site']}" href="{feed}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="{S['site']}">
 <meta property="og:title" content="{esc(title)}">
@@ -272,9 +270,9 @@ def layout(*, base, title, desc, path, body, current, css=(), js=(), og_image=No
 </head>
 <body>
 <a class="skip" href="#main">{S['skip']}</a>
-<header class="topbar{' slim' if slim else ''}">
+<header class="topbar">
   <div class="wrap">
-    {wordmark}
+    <p class="wordmark"><a href="{base or './'}">{S["wm"]}<span>{S["dot"]}</span></a></p>
     <nav aria-label="{S['main_nav']}"><ul class="topnav">{''.join(items)}</ul></nav>
   </div>
 </header>
@@ -285,7 +283,8 @@ def layout(*, base, title, desc, path, body, current, css=(), js=(), og_image=No
   <div class="wrap">
     <p>{S['foot_contact']}<a href="mailto:{EMAIL}">{EMAIL}</a></p>
     {footer_links}
-    {copy_line}
+    <p class="copy">{S["work_note"]} → <a href="{WORK_SITE}/">mengyahh.com</a></p>
+    <p class="copy">{S["copy"]}</p>
     {stats_note}
   </div>
 </footer>
@@ -599,7 +598,6 @@ def build_post(a, newer, older, alts=None):
 # ------------------------------------------------------------------ home / misc
 
 def build_home(entries, articles):
-    work_rel = 'work/' if LANG in WORK_LANGS else f'{UP}work/'
     latest = [im for e in entries for im in e['images']][:8]
     thumbs = ''.join(
         f'<a href="cooking/"><img src="{UP}assets/cooking/{im["thumb"]}" width="{im["w"]}" height="{im["h"]}" alt="" loading="lazy"></a>'
@@ -614,7 +612,7 @@ def build_home(entries, articles):
                     for a in articles[:5])
     body = f'''<div class="wrap">
   <div class="home-hero">
-    <p class="eyebrow">mengyahh.com</p>
+    <p class="eyebrow">notes.mengyahh.com</p>
     <h1 class="serif">{S['wm']}<span>{S['dot']}</span></h1>
   </div>
   <section class="home-sec">
@@ -626,16 +624,10 @@ def build_home(entries, articles):
     <p class="sec-desc">{S['home_cooking_desc']}</p>
     <div class="thumbs">{thumbs}</div>
   </section>
-  <div class="home-duo">
-    <section class="home-sec">
-      <div class="sec-head"><h2 class="serif"><a href="about/">{S['nav_about']}</a></h2><a class="sec-more" href="about/">{S['home_more']}</a></div>
-      <p class="sec-desc">{S['home_about_desc']}</p>
-    </section>
-    <section class="home-sec">
-      <div class="sec-head"><h2 class="serif"><a href="{work_rel}">{S['nav_work']}</a></h2><a class="sec-more" href="{work_rel}">{S['home_go']}</a></div>
-      <p class="sec-desc">{S['home_work_desc']}</p>
-    </section>
-  </div>
+  <section class="home-sec">
+    <div class="sec-head"><h2 class="serif"><a href="about/">{S['nav_about']}</a></h2><a class="sec-more" href="about/">{S['home_more']}</a></div>
+    <p class="sec-desc">{S['home_about_desc']}</p>
+  </section>
 </div>'''
     site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': S['site'], 'url': SITE + prefix(LANG) + '/', 'inLanguage': HTML_LANG[LANG]}
     me = {'@context': 'https://schema.org', '@type': 'Person', 'name': AUTHORS[LANG], 'url': SITE + prefix(LANG) + '/',
@@ -691,33 +683,28 @@ def build_about(a):
                   og_image=f'{SITE}/assets/{a["profile"]["img"]["src"]}', alts=AVAILABLE)
 
 
-# The portfolio now lives under /work/: the old addresses stay alive as redirects.
-MOVED = {
-    '/portfolio/': '/work/#projects',
-    '/portfolio/lecheng/': '/work/portfolio/lecheng/',
-    '/portfolio/daodu-hexi/': '/work/portfolio/daodu-hexi/',
-    '/work/appsheet/': '/appsheet/',               # the AppSheet page lives at /appsheet/
-}
+def build_feed(articles, newest=20):
+    """RSS 2.0 of the newest posts of one language."""
+    home = f'{SITE}{prefix(LANG)}/'
+    items = []
+    for a in articles[:newest]:
+        day = datetime(*(int(x) for x in a['date'].split('-')[:3]), tzinfo=timezone(timedelta(hours=8)))
+        url = f'{home}blog/{a["slug"]}/'
+        items.append(f'<item><title>{esc(a["title"])}</title><link>{url}</link><guid>{url}</guid>'
+                     f'<pubDate>{format_datetime(day)}</pubDate><description>{esc(short(a["abstract"], 200))}</description></item>')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>{esc(S["site"])}</title><link>{home}</link>'
+            f'<description>{esc(S["blog_desc"])}</description><language>{HTML_LANG[LANG]}</language>'
+            f'<atom:link href="{home}feed.xml" rel="self" type="application/rss+xml"/>{"".join(items)}</channel></rss>\n')
 
 
-def build_redirect(target):
-    t = esc(target)
-    canonical = SITE + (target.split('#')[0] or '/')
-    return (f'<!doctype html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>頁面已搬家</title>\n'
-            f'<meta name="robots" content="noindex">\n'
-            f'<link rel="canonical" href="{esc(canonical)}">\n<meta http-equiv="refresh" content="0; url={t}">\n'
-            f'<meta name="viewport" content="width=device-width,initial-scale=1">\n</head>\n<body>\n'
-            f'<p>這個頁面已經搬到新的位置：<a href="{t}">{t}</a></p>\n</body>\n</html>\n')
-
-
-def build_sitemap(langdata, work_pages=()):
+def build_sitemap(langdata):
     urls = []
     for lang, (entries, articles) in langdata.items():
         pre = prefix(lang)
         urls += [(pre + '/', None), (pre + '/about/', None), (pre + '/cooking/', None),
                  (pre + '/blog/', articles[0]['date'] if articles else None)]
         urls += [(f'{pre}/blog/{a["slug"]}/', a['date']) for a in articles]
-    urls += [(p['url'], None) for p in work_pages]
     rows = ''.join(f'<url><loc>{SITE}{p}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for p, d in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>\n')
@@ -774,39 +761,10 @@ if __name__ == '__main__':
         print('wrote', OUT + 'blog/<slug>/index.html x', len(l_articles))
         write(OUT + 'index.html', build_home(l_entries, l_articles))
         write(OUT + 'about/index.html', build_about(abouts[lang]))
+        write(OUT + 'feed.xml', build_feed(l_articles))
         write('assets/data/' + search_file(), build_search_index(l_articles))
     set_lang('zh')
-    all_work = {lang: work.build_all(lang) for lang in WORK_LANGS}
-    work_pages = [p for lang in WORK_LANGS for p in all_work[lang]]
-    for lang in WORK_LANGS:
-        set_lang(lang)
-        for wp in all_work[lang]:
-            have = [l for l in WORK_LANGS if any(x['lpath'] == wp['lpath'] for x in all_work[l])]
-            og = wp.get('og_image')
-            svc = ()
-            if wp.get('service'):
-                svc = ({'@context': 'https://schema.org', '@type': 'Service', 'name': wp['service'], 'description': wp['desc'],
-                        'serviceType': 'AppSheet custom application development', 'inLanguage': HTML_LANG[lang], 'url': SITE + wp['url'],
-                        'provider': {'@type': 'Person', 'name': AUTHORS[lang], 'url': SITE + prefix(lang) + '/'}},)
-            if wp.get('faq'):
-                svc += ({'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': HTML_LANG[lang],
-                         'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in wp['faq']]},)
-            write(wp['path'], layout(base='../' * wp['depth'], title=wp['title'], desc=wp['desc'], path=wp['lpath'],
-                                     body=wp['body'], current=None if wp.get('slim') else 'work', css=wp['css'], js=wp['js'], alts=have,
-                                     og_image=(SITE + og) if og else None, slim=bool(wp.get('slim')), structured=svc), quiet=True)
-    set_lang('zh')
-    print('wrote', len(work_pages), 'pages under /work/ (' + ', '.join(f'{l}: {len(all_work[l])}' for l in WORK_LANGS) + ')')
-    for path, target in MOVED.items():
-        write(path.strip('/') + '/index.html', build_redirect(target), quiet=True)
-    for lang in WORK_LANGS:                      # the four works moved from /work/appsheet/<slug>/ to /appsheet/<slug>/
-        for wp in all_work[lang]:
-            if wp['lpath'].startswith('/appsheet/') and wp['lpath'] != '/appsheet/':
-                old = f"{'' if lang == 'zh' else lang + '/'}work{wp['lpath']}index.html"
-                write(old, build_redirect(wp['url']), quiet=True)
-        if lang != 'zh':
-            write(f'{lang}/work/appsheet/index.html', build_redirect(f'/{lang}/appsheet/'), quiet=True)
-    print('wrote', len(MOVED), 'redirects for the moved portfolio')
-    write('sitemap.xml', build_sitemap(langdata, work_pages))
+    write('sitemap.xml', build_sitemap(langdata))
     write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
     print('comments:', COMMENTS_API if COMMENTS_API and TURNSTILE_SITEKEY else 'off (COMMENTS_API / TURNSTILE_SITEKEY not set)')
     print('view counts:', f'GoatCounter "{GOATCOUNTER}"' if GOATCOUNTER else 'off (GOATCOUNTER not set)')

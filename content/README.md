@@ -13,7 +13,7 @@ content/_範本.md    複製這份來寫新的（檔名以 _ 開頭的檔案不�
 
 1. 改或新增 `.md` 檔
 2. 雙擊 `preview.bat`（或 `python scripts/preview.py`）→ 瀏覽器開 http://localhost:8000，存檔後按 F5 就看得到
-3. 滿意了，雙擊 `publish.bat`（或 `python publish.py`）→ 確認後上傳到 mengyahh.com
+3. 滿意了，雙擊 `publish.bat`（或 `python publish.py`）→ 確認後上傳到 notes.mengyahh.com
 
 ## 部落格文章格式
 

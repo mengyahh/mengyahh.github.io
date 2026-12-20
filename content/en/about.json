@@ -32,42 +32,15 @@
       "I like learning, getting to know and understand all kinds of possibilities, and sorting through a complicated world to work out my own values.<br>Stay hungry, stay humble.",
       "I care about all kinds of social issues, but I tend to feel powerless and keep my distance. I hope that through small everyday actions I can build up enough moral courage to stand up for the values I believe in, without fear."
      ]
-    }
-   ]
-  },
-  {
-   "id": "work",
-   "title": "Work",
-   "tags": [
-    "#translating content",
-    "#cross-disciplinary",
-    "#digital integration"
-   ],
-   "blocks": [
-    {
-     "type": "p",
-     "html": "An unconventional freelancer of five years."
     },
     {
      "type": "p",
-     "html": "I'm good at breaking problems down and researching them. I don't rush into making things: I first understand what's needed and find the real pain points, then decide what to make and how. If my knowledge and skills fit, I can offer a full service, from analysis to planning to production."
-    },
-    {
-     "type": "p",
-     "html": "Most of the organisations and projects I work with are about humanities and history, ecology and the environment, policy, or non-profits. The results take many forms: management systems, themed websites, event planning, handbooks, videos and more."
-    },
-    {
-     "type": "p",
-     "html": "You can see what I offer and the projects I've done on the <a href=\"/en/work/\">work page</a>, or <a href=\"mailto:mengyahh@gmail.com\">just write to me</a> for a chat."
+     "html": "For work enquiries, please visit <a href=\"https://mengyahh.com/\">mengyahh.com</a>."
     }
    ]
   }
  ],
  "buttons": [
-  {
-   "label": "portfolio",
-   "href": "/en/work/#projects"
-  },
   {
    "label": "cooking notes",
    "href": "@SITE/cooking/"

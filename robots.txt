@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mengyahh.com/sitemap.xml
+Sitemap: https://notes.mengyahh.com/sitemap.xml

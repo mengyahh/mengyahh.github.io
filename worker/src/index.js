@@ -31,7 +31,7 @@ const json = (data, status = 200, headers = {}) =>
 
 function corsHeaders(request, env) {
   const origin = request.headers.get('Origin');
-  const allowed = (env.ALLOWED_ORIGINS || 'https://mengyahh.com').split(',').map((s) => s.trim()).filter(Boolean);
+  const allowed = (env.ALLOWED_ORIGINS || 'https://notes.mengyahh.com').split(',').map((s) => s.trim()).filter(Boolean);
   if (origin && allowed.includes(origin)) {
     return {
       'Access-Control-Allow-Origin': origin,
@@ -276,7 +276,7 @@ function load(){api('/comments?status='+S).then(function(d){
  var tabs=$('tabs');tabs.textContent='';[['pending','待審核'],['approved','已公開'],['spam','垃圾']].forEach(function(x){var b=el('button','',x[1]+' '+((d.counts&&d.counts[x[0]])||0));b.setAttribute('aria-pressed',S===x[0]);b.onclick=function(){S=x[0];load()};tabs.appendChild(b)});
  var l=$('list');l.textContent='';if(!d.comments.length)l.appendChild(el('p','','沒有留言。'));
  d.comments.forEach(function(c){var box=el('div','c'),m=el('p','m');m.appendChild(el('b','',c.name));if(c.is_owner)m.appendChild(el('span','owner','作者'));
-  m.appendChild(document.createTextNode(' · '+(c.email||'（沒有 Email）')+' · '+fmt(c.created_at)+' · '));var a=el('a','',c.page);a.href='https://mengyahh.com'+c.page;a.target='_blank';a.rel='noopener';m.appendChild(a);
+  m.appendChild(document.createTextNode(' · '+(c.email||'（沒有 Email）')+' · '+fmt(c.created_at)+' · '));var a=el('a','',c.page);a.href='https://notes.mengyahh.com'+c.page;a.target='_blank';a.rel='noopener';m.appendChild(a);
   box.appendChild(m);box.appendChild(el('p','t',c.body));var ac=el('div','a');
   if(c.status!=='approved'){var b1=el('button','ok','核准');b1.onclick=act(c.id,'approve');ac.appendChild(b1)}
   var r=el('button','','回覆（以作者身分）');r.onclick=function(){var ta=box.querySelector('textarea');if(ta){ta.remove();box.querySelector('.send').remove();return}ta=el('textarea');ta.rows=3;box.appendChild(ta);var s=el('button','ok send','送出回覆');s.style.marginTop='8px';s.onclick=function(){if(!ta.value.trim())return;api('/reply',{method:'POST',body:JSON.stringify({page:c.page,parent_id:c.id,body:ta.value})}).then(function(x){if(x.error)throw new Error(x.error);load()}).catch(function(e){$('err').textContent=e.message})};box.appendChild(s)};ac.appendChild(r);
@@ -304,7 +304,7 @@ export default {
         turnstile_secret: !!env.TURNSTILE_SECRET,
         admin_token: !!env.ADMIN_TOKEN,
         pepper: !!env.PEPPER,
-        allowed_origins: (env.ALLOWED_ORIGINS || 'https://mengyahh.com').split(',').map((s) => s.trim()),
+        allowed_origins: (env.ALLOWED_ORIGINS || 'https://notes.mengyahh.com').split(',').map((s) => s.trim()),
       });
     }
     if (!env.DB || !env.PEPPER) return json({ error: '後端尚未設定完成（DB / PEPPER）' }, 500, cors);

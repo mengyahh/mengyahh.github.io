@@ -38,7 +38,7 @@ Cloudflare 後台 → **儲存和資料庫 (Storage & databases)** → **D1 SQL 
 | 密鑰 (Secret) | `TURNSTILE_SECRET` | 步驟 2 的 Secret Key |
 | 密鑰 (Secret) | `ADMIN_TOKEN` | 你的後台密碼（自訂，20 字以上，建議用密碼管理器產生） |
 | 密鑰 (Secret) | `PEPPER` | 隨機長字串（32 字以上，同樣用密碼管理器產生；**之後不要更改**，改了所有頭像會變） |
-| 文字 (Text) | `ALLOWED_ORIGINS` | `https://mengyahh.com` |
+| 文字 (Text) | `ALLOWED_ORIGINS` | `https://notes.mengyahh.com,https://mengyahh.com` |
 | 文字 (Text) | `OWNER_NAME` | `萌芽` |
 
 **網域和路由 (Domains & Routes)** → 新增 → **自訂網域** → `comments.mengyahh.com`

@@ -35,7 +35,7 @@ status = run('git', 'status', '--short')
 if not status:
     sys.exit('Nothing changed - nothing to publish.')
 print(status)
-if input('\nPush these changes to the live site (mengyahh.com)?  [y/N] ').strip().lower() != 'y':
+if input('\nPush these changes to the live site (notes.mengyahh.com)?  [y/N] ').strip().lower() != 'y':
     sys.exit('Cancelled. (Nothing was committed.)')
 run('git', 'add', '-A')
 run('git', 'commit', '-m', msg)
@@ -44,4 +44,4 @@ if pushed.returncode:
     print('Push was rejected, trying "git pull --rebase" first...')
     run('git', 'pull', '--rebase', 'origin', 'main')
     run('git', 'push', 'origin', 'main')
-print('\nDone. GitHub Pages usually updates within a minute or two: https://mengyahh.com')
+print('\nDone. GitHub Pages usually updates within a minute or two: https://notes.mengyahh.com')
