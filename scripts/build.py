@@ -208,9 +208,9 @@ def layout(*, base, title, desc, path, body, current, css=(), js=(), og_image=No
            extra_head='', structured=(), alts=None):
     """Shared page shell. `base` is the relative prefix back to the site root ('', '../' or '../../')."""
     nav = [
+        (S['nav_about'], f'{base}about/', 'about'),
         (S['nav_blog'], f'{base}blog/', 'blog'),
         (S['nav_cooking'], f'{base}cooking/', 'cooking'),
-        (S['nav_about'], f'{base}about/', 'about'),
     ]
     items = []
     for label, href, key in nav:

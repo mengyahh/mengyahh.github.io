@@ -109,11 +109,11 @@ h1, h2, h3 { text-wrap: balance; }
 .topnav { align-items: center; }
 .lang-switch { margin-left: 4px; }
 .lang-switch details { position: relative; }
-.lang-switch summary { display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; color: var(--ink-soft); cursor: pointer; list-style: none; }
+.lang-switch summary { display: inline-flex; align-items: center; gap: 6px; padding: 2px 13px; border-radius: 999px; background: var(--deep); color: #fff; line-height: 1.8; cursor: pointer; list-style: none; }
 .lang-switch summary::-webkit-details-marker { display: none; }
 .lang-switch summary::marker { content: ""; }
-.lang-switch summary:hover, .lang-switch details[open] summary { color: var(--accent); }
-.lang-switch .chev { flex: none; color: var(--muted); transition: transform .15s ease; }
+.lang-switch summary:hover, .lang-switch details[open] summary { background: var(--accent); }
+.lang-switch .chev { flex: none; color: #fff; transition: transform .15s ease; }
 .lang-switch details[open] .chev { transform: rotate(180deg); }
 .lang-switch .lang-list {
   position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 130px; margin: 0; padding: 4px 0; list-style: none;
